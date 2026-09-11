@@ -1,13 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050810;
+  --background: #051408;
   --foreground: rgba(255, 255, 255, 0.92);
   
-  --brand-navy: #050810;
-  --brand-navy-light: #080D18;
+  --brand-navy: #051408;
+  --brand-navy-light: #0a210e;
   --brand-green: #7DC143;
-  --brand-cyan: #00C8FF;
+  --brand-cyan: #a3e635;
+}
+
+[data-theme="light"] {
+  --background: #051408;
+  --foreground: rgba(255, 255, 255, 0.92);
+  
+  --brand-navy: #051408;
+  --brand-navy-light: #0a210e;
+  --brand-green: #7DC143;
+  --brand-cyan: #a3e635;
 }
 
 @theme {
@@ -16,8 +26,8 @@
   --color-brand-green: var(--brand-green);
   --color-brand-cyan: var(--brand-cyan);
   
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   @keyframes gradient-flow {
@@ -27,45 +37,65 @@
   }
 }
 
+html {
+  /* scroll-smooth removed: conflicts with md:snap-mandatory on homepage scroll container */
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   background-color: var(--brand-navy);
-  color: white;
-  overflow-x: hidden;
+  color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Enforce Helvetica Neue / Helvetica fonts globally */
+body, button, input, select, textarea, a, p, span, div, label {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* Headers: bold Helvetica */
+h1, h2, h3, .font-bold {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  font-weight: 700 !important; /* Bold */
+}
+
+/* Sub-headings: medium Helvetica */
+h4, h5, h6, .sub-heading, .subheading, .font-medium, .font-semibold {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  font-weight: 500 !important; /* Medium */
+}
+
+/* Prevent any black text across the site */
+* {
+  --tw-text-opacity: 1;
+}
+.text-black, [class*="text-black"] {
+  color: var(--foreground) !important;
+}
+
 .glass-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 33, 14, 0.85);
+  border: 1px solid rgba(125, 193, 67, 0.2);
   border-radius: 20px;
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: 
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 -1px 0 0 rgba(125, 193, 67, 0.25) inset,
-    0 24px 64px rgba(0, 0, 0, 0.5),
-    0 0 40px rgba(125, 193, 67, 0.08);
-  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .glass-card:hover {
-  border-color: rgba(58, 140, 28, 0.3);
-  transform: translateY(-4px);
-  box-shadow: 
-    0 0 0 1px rgba(255, 255, 255, 0.9) inset,
-    0 32px 80px rgba(0, 0, 0, 0.10),
-    0 0 60px rgba(58, 140, 28, 0.08);
+  border-color: rgba(125, 193, 67, 0.4);
+  background: rgba(10, 33, 14, 0.95);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 35px rgba(125, 193, 67, 0.15);
 }
 
-h1, h2, h3, h4, h5, h6, .text-gradient, .font-display {
-  background-image: linear-gradient(90deg, var(--brand-green) 0%, #ffffff 50%, var(--brand-green) 100%);
-  background-size: 200% auto;
+/* Static, high-performance gradient text */
+.text-gradient {
+  background-image: linear-gradient(135deg, #a3e635 0%, #7DC143 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gradient-flow 6s ease infinite;
   display: inline-block;
-  mix-blend-mode: difference; /* Adaptive color based on background */
 }
 
 .ink-fade-reveal {
@@ -79,7 +109,7 @@ h1, h2, h3, h4, h5, h6, .text-gradient, .font-display {
 }
 
 .btn-primary-gradient {
-  background: linear-gradient(135deg, #7DC143 0%, #00C8FF 100%);
+  background: linear-gradient(135deg, #7DC143 0%, #a3e635 100%);
   transition: all 0.3s ease;
 }
 
@@ -94,14 +124,178 @@ h1, h2, h3, h4, h5, h6, .text-gradient, .font-display {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f0f7ea;
+  background: #0a210e;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(58, 140, 28, 0.3);
+  background: rgba(125, 193, 67, 0.3);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(58, 140, 28, 0.6);
+  background: rgba(125, 193, 67, 0.6);
+}
+
+/* globals.css – galaxy background */
+.galaxy-bg {
+  background: radial-gradient(
+      circle at var(--galaxy-offset, 0) 50%,
+      #0a1f0a,
+      #001a00
+    );
+  background-size: cover;
+  /* Slight animation for a living feel */
+  animation: galaxyTwirl 30s linear infinite;
+}
+
+/* Slow rotation for extra depth */
+@keyframes galaxyTwirl {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   MOBILE-APP OPTIMIZATIONS & STYLING
+   ========================================== */
+
+/* Active state touch feedback for buttons and interactive items */
+button:active, 
+a:active,
+.glass-card:active,
+.btn-primary-gradient:active {
+  transform: scale(0.97) !important;
+  opacity: 0.85 !important;
+  transition: all 0.1s ease !important;
+}
+
+/* Hide scrollbar on mobile */
+@media (max-width: 767px) {
+  ::-webkit-scrollbar {
+    display: none;
+    width: 0px;
+  }
+  
+  body {
+    font-size: 15px;
+    line-height: 1.6;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Force single-column on mobile and minimize card spacing */
+  .mobile-single-column {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    padding: 12px !important;
+  }
+
+  /* Compact glass card layout for mobile screens */
+  .glass-card:not(.p-0) {
+    padding: 16px !important;
+    border-radius: 16px !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+  }
+
+  /* Tighter heading sizes for mobile viewports */
+  h1 { font-size: 28px !important; line-height: 1.2 !important; }
+  h2 { font-size: 22px !important; line-height: 1.3 !important; }
+  h3 { font-size: 18px !important; line-height: 1.4 !important; }
+  p { font-size: 14px !important; line-height: 1.6 !important; }
+
+  /* Standardized touch-friendly heights */
+  input, select, textarea {
+    min-height: 48px !important;
+    font-size: 16px !important; /* Prevents auto-zoom on iOS */
+  }
+
+  button, a.btn-primary-gradient {
+    min-height: 44px !important;
+  }
+}
+
+/* Mobile Free Scroll & Layout Fixes */
+@media (max-width: 1023px) {
+  html, body {
+    overflow-y: auto !important;
+    scroll-snap-type: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    height: auto !important;
+    min-height: 100% !important;
+  }
+
+  main, section {
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+    height: auto !important;
+  }
+
+  h1, h2, h3, h4, p, span {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Logo Image Styling Fix */
+.logo-img {
+  background-color: transparent !important;
+  mix-blend-mode: screen;
+  object-fit: contain;
+}
+
+/* Bottom Navigation Bar classes */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(5, 20, 8, 0.85); /* brand-navy with opacity */
+  backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1px solid rgba(125, 193, 67, 0.15); /* brand-green border */
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 12px;
+  min-height: 44px;
+  min-width: 50px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-item span {
+  font-size: 10px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.2s ease;
+}
+
+.nav-item.active svg {
+  color: var(--brand-green);
+  transform: translateY(-2px);
+}
+
+.nav-item.active span {
+  color: var(--brand-green);
 }

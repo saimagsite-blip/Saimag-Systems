@@ -1,204 +1,338 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import ScrollytellingCanvas from "@/components/ScrollytellingCanvas";
-import Navbar from "@/components/Navbar";
-import GlassCard from "@/components/GlassCard";
-import { ArrowRight, Monitor, Laptop, Tablet, Printer, Settings, Box } from "lucide-react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { motion, useMotionValue, useTransform } from "framer-motion";
+import { ArrowRight, ChevronDown, Monitor, Laptop, Box } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import ScrollVideoBackground from "@/components/ScrollVideoBackground";
+import Footer from "@/components/Footer";
 
 export default function Home() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
+  const rawScrollYProgress = useMotionValue(0);
 
-  const inkReveal: any = {
-    hidden: { clipPath: "circle(0% at 0% 50%)", opacity: 0 },
-    visible: { clipPath: "circle(150% at 0% 50%)", opacity: 1, transition: { duration: 1.2, ease: [0.83, 0, 0.17, 1] } }
+  // Clamp 3D background animation progress so it completes 100% on Reliable Infrastructure section (Section 6)
+  const backgroundAnimationProgress = useTransform(rawScrollYProgress, [0, 0.85], [0, 1], { clamp: true });
+
+  useEffect(() => {
+    let ticking = false;
+
+    const computeProgress = () => {
+      const docEl = document.documentElement;
+      const body = document.body;
+      const scrollTop = window.scrollY || docEl.scrollTop || body.scrollTop || 0;
+      const scrollHeight = Math.max(
+        docEl.scrollHeight, body.scrollHeight,
+        docEl.offsetHeight, body.offsetHeight,
+        docEl.clientHeight
+      );
+      const clientHeight = window.innerHeight || docEl.clientHeight;
+      const maxScroll = scrollHeight - clientHeight;
+      const progress = maxScroll > 0 ? scrollTop / maxScroll : 0;
+
+      rawScrollYProgress.set(Math.min(1, Math.max(0, progress)));
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(computeProgress);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    computeProgress();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [rawScrollYProgress]);
+
+  // Fast, smooth section entrance variants
+  const sectionVariants: any = {
+    hidden: { opacity: 0, y: 15 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.4, ease: "easeOut" }
+    }
   };
 
-  // Storytelling Beats Logic with strict non-overlapping ranges
-  const beat1Opacity = useTransform(scrollYProgress, [0, 0.12, 0.15], [1, 1, 0]);
-  const beat1Visibility = useTransform(scrollYProgress, [0, 0.15], ["visible", "hidden"]);
-
-  const beat2Opacity = useTransform(scrollYProgress, [0.18, 0.2, 0.35, 0.38], [0, 1, 1, 0]);
-  const beat2Visibility = useTransform(scrollYProgress, [0.18, 0.38], ["visible", "hidden"]);
-
-  const beat3Opacity = useTransform(scrollYProgress, [0.42, 0.45, 0.60, 0.63], [0, 1, 1, 0]);
-  const beat3Visibility = useTransform(scrollYProgress, [0.42, 0.63], ["visible", "hidden"]);
-
-  const beat4Opacity = useTransform(scrollYProgress, [0.67, 0.70, 0.85, 0.88], [0, 1, 1, 0]);
-  const beat4Visibility = useTransform(scrollYProgress, [0.67, 0.88], ["visible", "hidden"]);
-
-  const beat5Opacity = useTransform(scrollYProgress, [0.92, 0.95, 1], [0, 1, 1]);
-  const beat5Visibility = useTransform(scrollYProgress, [0, 0.92, 1], ["hidden", "visible", "visible"]);
-
   return (
-    <main className="relative flex flex-col w-full pb-32">
+    <main className="relative isolate w-full bg-transparent overflow-x-hidden min-h-screen">
+      <ScrollVideoBackground frameCount={602} scrollYProgress={backgroundAnimationProgress} />
+      
       <Navbar />
 
-      <section ref={containerRef} className="relative w-full h-[600vh]">
-        <ScrollytellingCanvas />
+      {/* Top Scroll Progress Indicator */}
+      <div className="hidden lg:block fixed top-0 left-0 w-full h-[2px] z-[101]">
+        <motion.div 
+          className="h-full bg-gradient-to-r from-brand-green to-brand-cyan shadow-[0_0_10px_rgba(125,193,67,0.5)]"
+          style={{ scaleX: backgroundAnimationProgress, transformOrigin: "0%" }}
+        />
+      </div>
 
-        <div className="fixed top-0 left-0 w-full h-[2px] z-[101]">
+      {/* SECTION 1: HERO / INTRO */}
+      <section className="w-full flex items-center relative px-6 md:px-12 lg:px-24 pt-28 md:pt-36 pb-16 min-h-[90vh]">
+        <div className="container mx-auto">
           <motion.div 
-            className="h-full bg-gradient-to-r from-brand-green to-brand-cyan shadow-[0_0_10px_rgba(125,193,67,0.5)]"
-            style={{ scaleX: scrollYProgress, transformOrigin: "0%" }}
-          />
-        </div>
-
-        {/* Global Layout Container — Content shifted to sides to avoid laptop centerpiece */}
-        <div className="fixed inset-0 z-20 pointer-events-none flex items-center justify-start container mx-auto px-12 h-screen pt-12">
-          
-          {/* BEAT 1 — HERO / INTRO */}
-          <motion.div 
-            style={{ opacity: beat1Opacity, visibility: beat1Visibility as any }}
             initial="hidden"
-            animate="visible"
-            variants={inkReveal}
-            className="flex flex-col items-start text-left max-w-2xl"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            variants={sectionVariants}
+            className="flex flex-col items-start text-left max-w-5xl transform-gpu"
           >
             <div className="text-brand-green text-[10px] font-mono tracking-[0.4em] uppercase mb-6 flex items-center gap-3">
               <span className="w-8 h-[1px] bg-brand-green/40" /> Since 1995
             </div>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-extrabold leading-[1.05] mb-8">
-              Empowering <br />
-              <span className="text-white">Enterprises</span> <br />
-              Across India
+            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-8xl font-display font-extrabold leading-tight mb-6 sm:mb-8">
+              <span className="sm:whitespace-nowrap">Empowering <span className="text-gradient">Enterprises</span></span> <br />
+              <span className="sm:whitespace-nowrap">Across India</span>
             </h1>
-            <p className="text-white/60 text-lg md:text-xl max-w-lg mb-10 leading-relaxed font-sans">
+            <p className="text-[var(--foreground)]/70 text-lg md:text-xl max-w-lg mb-10 leading-relaxed">
               Reliable IT rental solutions for businesses of all sizes. 
-              Delivered overnight. Supported on-site.
+              Delivered overnight. Supported on site.
             </p>
-            <div className="flex flex-col sm:flex-row items-center gap-4 pointer-events-auto">
-              <Link href="/contact">
-                <button className="px-8 py-4 rounded-xl btn-primary-gradient text-brand-navy font-bold flex items-center gap-2 group shadow-xl">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <Link href="/products">
+                <button className="px-8 py-4 rounded-xl btn-primary-gradient text-brand-navy font-bold flex items-center gap-2 group shadow-xl cursor-pointer">
                   Rent Now
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
               </Link>
-              <Link href="/about">
-                <button className="px-8 py-4 rounded-xl border border-white/10 bg-white/5 text-white font-semibold hover:bg-white/10 transition-colors">
+              <Link href="/why-saimag">
+                <button className="px-8 py-4 rounded-xl border border-[var(--foreground)]/10 bg-[var(--foreground)]/5 text-[var(--foreground)] font-semibold hover:bg-[var(--foreground)]/10 transition-colors cursor-pointer">
                   Our Story
                 </button>
               </Link>
             </div>
-          </motion.div>
 
-          {/* BEAT 2 — ENGINEERING / DEVICES */}
-          <motion.div 
-            style={{ opacity: beat2Opacity, visibility: beat2Visibility as any }}
-            initial="hidden"
-            whileInView="visible"
-            variants={inkReveal}
-            className="absolute left-12 md:left-24 top-1/2 -translate-y-1/2 max-w-xl"
-          >
-            <div className="text-brand-green text-[11px] font-mono tracking-[0.3em] uppercase mb-4">● Precision Hardware</div>
-            <h2 className="text-5xl md:text-7xl font-display font-bold leading-tight mb-8">
-              Built for <br />
-              demands.
-            </h2>
-            <p className="text-white/60 text-xl mb-8 leading-relaxed">
-              Enterprise-grade devices — laptops, desktops, workstations — maintained to exact specifications and ready to deploy instantly.
-            </p>
+            {/* Mobile Scroll Indicator */}
+            <motion.div 
+              initial={{ opacity: 0, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ repeat: Infinity, duration: 1.5, repeatType: "reverse" }}
+              className="flex md:hidden items-center gap-2 mt-8 text-[var(--foreground)]/60 hover:text-brand-green cursor-pointer"
+              onClick={() => {
+                window.scrollBy({ top: window.innerHeight * 0.7, behavior: 'smooth' });
+              }}
+            >
+              <span className="text-[11px] font-mono uppercase tracking-widest text-brand-green">Scroll Down</span>
+              <ChevronDown className="w-4 h-4 animate-bounce text-brand-green" />
+            </motion.div>
           </motion.div>
+        </div>
 
-          {/* BEAT 3 — SCALE & REACH (Right Aligned to avoid center) */}
-          <motion.div 
-            style={{ opacity: beat3Opacity, visibility: beat3Visibility as any }}
-            className="absolute right-12 md:right-24 top-1/2 -translate-y-1/2 max-w-xl text-right flex flex-col items-end"
-          >
-            <div className="text-brand-cyan text-[11px] font-mono tracking-[0.3em] uppercase mb-4 text-gradient">Pan-India Support</div>
-            <h2 className="text-5xl md:text-7xl font-display font-bold leading-tight mb-8">
-              Wherever <br />
-              you work.
-            </h2>
-            <div className="grid grid-cols-2 gap-12 font-mono mt-8">
-              <div className="flex flex-col items-end">
-                <span className="text-4xl font-bold text-white">493K+</span>
-                <span className="text-[10px] text-white/30 uppercase tracking-widest mt-1">Clients</span>
+        {/* Desktop Scroll Down Indicator */}
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ repeat: Infinity, duration: 1.5, repeatType: "reverse" }}
+          className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-1 text-[var(--foreground)]/50 hover:text-brand-green cursor-pointer z-20"
+          onClick={() => {
+            window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' });
+          }}
+        >
+          <span className="text-[10px] font-mono uppercase tracking-widest">Scroll</span>
+          <ChevronDown className="w-5 h-5 animate-bounce text-brand-green" />
+        </motion.div>
+      </section>
+
+      {/* SECTION 2: PRECISION HARDWARE */}
+      <section className="w-full flex items-center relative px-6 md:px-12 lg:px-24 py-16 md:py-28 min-h-[85vh]">
+        <div className="container mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <motion.div 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              variants={sectionVariants}
+              className="flex flex-col items-start text-left transform-gpu"
+            >
+              <div className="text-brand-green text-[11px] font-mono tracking-[0.3em] uppercase mb-4">● Precision Hardware</div>
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-bold leading-tight mb-8 whitespace-nowrap">
+                Built for <span className="text-gradient">demands.</span>
+              </h2>
+              <p className="text-[var(--foreground)]/70 text-lg md:text-xl mb-8 leading-relaxed max-w-lg">
+                Enterprise grade devices, laptops, desktops, workstations, maintained to exact specifications and ready to deploy instantly.
+              </p>
+              <Link href="/products">
+                <button className="px-6 py-3 rounded-lg border border-brand-green/30 text-brand-green font-semibold hover:bg-brand-green/10 transition-colors flex items-center gap-2 cursor-pointer">
+                  Our Specifications <ArrowRight className="w-4 h-4" />
+                </button>
+              </Link>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4 }}
+              className="transform-gpu"
+            >
+              <div className="p-8 rounded-2xl border border-brand-green/20 bg-[#0a210e]/90 shadow-2xl">
+                <h3 className="text-xl font-bold mb-6 text-brand-green">Saimag Certified Spec Sheet</h3>
+                <div className="space-y-4">
+                  {[
+                    { 
+                      label: "Premium Laptops", 
+                      specs: [
+                        "Apple Macbook Air M2, 16GB RAM, 256 SSD",
+                        "Core i5/i7, 8GB - 16 GB RAM, 256 GB SSD"
+                      ] 
+                    },
+                    { 
+                      label: "Enterprise Desktops", 
+                      specs: [
+                        "Core i5, 8GB, 256GB SSD"
+                      ] 
+                    },
+                    { 
+                      label: "Pro Displays", 
+                      specs: [
+                        "22” FHD Monitors"
+                      ] 
+                    },
+                  ].map((item, idx) => (
+                    <div key={idx} className="pb-3 border-b border-[var(--foreground)]/10 last:border-0 last:pb-0">
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-brand-green">{item.label}</div>
+                      {item.specs.map((s, sIdx) => (
+                        <div key={sIdx} className="text-sm font-semibold text-[var(--foreground)]/90 mt-1 flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand-green/60" />
+                          {s}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-col items-end">
-                <span className="text-4xl font-bold text-white">29K+</span>
-                <span className="text-[10px] text-white/30 uppercase tracking-widest mt-1">Assets</span>
-              </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
 
-          {/* BEAT 4 — SERVICES SHOWCASE */}
-          <motion.div 
-            style={{ opacity: beat4Opacity, visibility: beat4Visibility as any }}
-            className="absolute left-12 md:left-24 top-1/2 -translate-y-1/2 flex flex-col items-start text-left max-w-5xl"
-          >
-            <div className="text-brand-green text-[11px] font-mono tracking-[0.2em] uppercase mb-6">Device Portfolio</div>
-            <h2 className="text-5xl md:text-7xl font-display font-bold leading-tight mb-12">
-              Every device <br />
-              you need.
-            </h2>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 w-full max-w-3xl pointer-events-auto">
+      {/* SECTION 3: SCALE & SUPPORT */}
+      <section className="w-full flex items-center relative px-6 md:px-12 lg:px-24 py-16 md:py-28 min-h-[85vh]">
+        <div className="container mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4 }}
+              className="grid grid-cols-2 gap-3 md:gap-6 transform-gpu"
+            >
               {[
-                { icon: <Monitor />, label: "Desktops" },
-                { icon: <Laptop />, label: "Laptops" },
-                { icon: <Box />, label: "Bulk Supply" },
-              ].map((service, i) => (
-                <div key={i} className="flex flex-col items-start p-6 border-l border-brand-green/20 hover:border-brand-green transition-colors bg-white/5">
-                  <div className="text-brand-green mb-4 w-6 h-6">{service.icon}</div>
-                  <span className="text-white font-bold text-lg">{service.label}</span>
+                { val: "30+", label: "Years of Trust" },
+                { val: "Pan-India", label: "Delivery Network" },
+              ].map((stat, idx) => (
+                <div key={idx} className="p-6 rounded-2xl border border-brand-green/20 bg-[#0a210e]/90 hover:border-brand-green/40 transition-all text-center shadow-xl">
+                  <div className="text-4xl font-display font-extrabold text-brand-green mb-2">{stat.val}</div>
+                  <div className="text-[9px] font-mono uppercase tracking-wider text-brand-green/80">{stat.label}</div>
                 </div>
               ))}
-            </div>
+            </motion.div>
+
+            <motion.div 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              variants={sectionVariants}
+              className="flex flex-col items-start lg:items-end text-left lg:text-right transform-gpu"
+            >
+              <div className="text-brand-cyan text-[11px] font-mono tracking-[0.3em] uppercase mb-4">● Pan India Support</div>
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-bold leading-tight mb-8 whitespace-nowrap">
+                Wherever <span className="text-gradient">you work.</span>
+              </h2>
+              <p className="text-[var(--foreground)]/70 text-lg mb-8 leading-relaxed max-w-lg">
+                Strategic fulfillment hubs in Mumbai, Delhi, Bengaluru, Chennai, Hyderabad, and Pune ensure rapid delivery and instant engineering backup.
+              </p>
+              <Link href="/why-saimag">
+                <button className="px-6 py-3 rounded-lg border border-brand-cyan/30 text-brand-cyan font-semibold hover:bg-brand-cyan/10 transition-colors flex items-center gap-2 cursor-pointer">
+                  Explore Footprint <ArrowRight className="w-4 h-4" />
+                </button>
+              </Link>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: PORTFOLIO */}
+      <section className="w-full flex items-center relative px-6 md:px-12 lg:px-24 py-16 md:py-28 min-h-[85vh]">
+        <div className="container mx-auto">
+          <motion.div 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            variants={sectionVariants}
+            className="flex flex-col items-start text-left mb-12 transform-gpu"
+          >
+            <div className="text-brand-green text-[11px] font-mono tracking-[0.2em] uppercase mb-4">Device Portfolio</div>
+            <h2 className="text-4xl md:text-6xl font-display font-bold leading-tight mb-6">
+              Every device <span className="text-gradient">you need.</span>
+            </h2>
           </motion.div>
 
-          {/* BEAT 5 — CTA */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+            {[
+              { icon: <Monitor className="w-6 h-6" />, label: "Desktops", desc: "Corporate workstations and custom configurations built for continuous operation." },
+              { icon: <Laptop className="w-6 h-6" />, label: "Laptops", desc: "Premium fleets from Apple, Dell, and HP pre-loaded with your corporate image." },
+              { icon: <Box className="w-6 h-6" />, label: "Bulk Supply", desc: "Ready to ship inventory capable of scaling teams by hundreds in hours." },
+            ].map((service, i) => (
+              <Link href="/products" key={i} className="block cursor-pointer group">
+                <motion.div 
+                  initial={{ opacity: 0, y: 15 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4 }}
+                  className="flex flex-col items-start p-5 md:p-8 rounded-2xl border border-brand-green/20 bg-[#0a210e]/90 group-hover:border-brand-green/40 transition-all shadow-xl h-full transform-gpu"
+                >
+                  <div className="text-brand-green mb-6">{service.icon}</div>
+                  <h3 className="text-xl font-bold text-brand-green mb-3 flex items-center justify-between w-full">
+                    {service.label}
+                    <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                  </h3>
+                  <p className="text-brand-green/70 text-sm leading-relaxed">{service.desc}</p>
+                </motion.div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: CTA & ASSETS DEPLOYED CARD (Reliable Infrastructure.) */}
+      <section className="w-full flex flex-col justify-between items-center relative px-4 sm:px-6 md:px-12 lg:px-24 py-16 md:py-28 min-h-[85vh]">
+        <div className="container mx-auto flex-grow flex flex-col items-center justify-center">
           <motion.div 
-            style={{ opacity: beat5Opacity, visibility: beat5Visibility as any }}
-            className="absolute left-12 md:left-24 top-1/2 -translate-y-1/2 flex flex-col items-start text-left max-w-4xl"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            variants={sectionVariants}
+            className="flex flex-col items-center text-center max-w-4xl mb-8 md:mb-12 transform-gpu"
           >
-            <h2 className="text-6xl md:text-8xl font-display font-extrabold leading-[1] mb-10">
-              Reliable <br />
-              Infrastructure.
+            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-extrabold leading-tight mb-4 md:mb-6 whitespace-nowrap">
+              Reliable <span className="text-gradient">Infrastructure.</span>
             </h2>
-            <p className="text-white/40 text-xl max-w-xl mb-12 leading-relaxed">
+            <p className="text-[var(--foreground)]/60 text-base md:text-xl max-w-xl mb-6 md:mb-8 leading-relaxed">
               Saimag Systems. Trusted since 1995. One call. One WhatsApp. Delivered tomorrow.
             </p>
-            <div className="flex items-center gap-6 pointer-events-auto">
+            <div className="flex items-center gap-6">
               <Link href="/contact">
-                <button className="px-12 py-5 rounded-xl btn-primary-gradient text-brand-navy font-bold text-xl shadow-2xl">
+                <button className="px-8 py-3.5 md:px-10 md:py-4 rounded-xl btn-primary-gradient text-brand-navy font-bold text-base md:text-lg shadow-2xl cursor-pointer">
                   Get Started
                 </button>
               </Link>
             </div>
           </motion.div>
-
         </div>
-
-        {/* Global Trusted Badge */}
-        <div className="fixed bottom-10 right-10 z-[100] flex items-center gap-4">
-           <div className="px-4 py-2 rounded-full border border-white/10 bg-black/60 backdrop-blur-xl text-[10px] font-mono tracking-[0.2em] text-white/40">
-             TRUSTED BY 493K+ BUSINESSES
-           </div>
-        </div>
-
       </section>
 
-      <a 
-        href="https://wa.me/917208499092"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-10 left-10 z-[100] w-14 h-14 rounded-full bg-brand-green shadow-2xl flex items-center justify-center text-brand-navy hover:scale-110 transition-all"
-      >
-        <Box className="w-6 h-6" />
-      </a>
-      
-      <footer className="py-20 bg-brand-navy border-t border-white/5 text-center">
-        <div className="text-[10px] font-mono text-white/20 uppercase tracking-[0.4em]">
-          Industrial Strength Infrastructure · Since 1995
-        </div>
-      </footer>
+      {/* SECTION 7: HOME PAGE FOOTER */}
+      <section className="w-full relative bg-transparent">
+        <Footer transparent />
+      </section>
+
     </main>
   );
 }

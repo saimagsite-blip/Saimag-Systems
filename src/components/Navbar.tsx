@@ -6,60 +6,62 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const Navbar = () => {
+const Navbar = ({ scrollContainerId }: { scrollContainerId?: string }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
+      if (scrollContainerId) {
+        const container = document.getElementById(scrollContainerId);
+        if (container) {
+          setIsScrolled(container.scrollTop > 40);
+          return;
+        }
+      }
       setIsScrolled(window.scrollY > 40);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+
+    const target = scrollContainerId ? document.getElementById(scrollContainerId) : null;
+    const scrollTarget = target || window;
+
+    scrollTarget.addEventListener("scroll", handleScroll, { passive: true });
+    
+    // Initial check
+    handleScroll();
+
+    return () => {
+      scrollTarget.removeEventListener("scroll", handleScroll);
+    };
+  }, [scrollContainerId]);
 
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Services", href: "/services" },
-    { name: "Work", href: "/work" },
-    { name: "About", href: "/about" },
+    { name: "Cases", href: "/work" },
     { name: "Why Saimag", href: "/why-saimag" },
     { name: "Products", href: "/products" },
   ];
 
   return (
     <>
-      <nav className="fixed top-0 left-0 w-full z-[100] flex justify-center px-6 pt-6 pointer-events-none">
-        <motion.div
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className={`w-full max-w-6xl flex items-center justify-between px-8 py-3 rounded-full border border-white/20 transition-all duration-700 pointer-events-auto ${
-            isScrolled || pathname !== "/"
-              ? "bg-white/10 backdrop-blur-3xl py-2 border-white/40 shadow-[0_0_40px_rgba(255,255,255,0.1)]"
-              : "bg-white/[0.03] backdrop-blur-2xl"
-          }`}
-          style={{
-            boxShadow: "inset 0 0 20px rgba(255,255,255,0.05), 0 20px 40px rgba(0,0,0,0.4)"
-          }}
-        >
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <img 
-              src="/saimag-logo.png" 
-              alt="Saimag Systems" 
-              className="h-8 md:h-10 w-auto object-contain"
-            />
-          </Link>
+      <nav className={`fixed top-0 left-0 w-full z-[100] transition-all duration-700 pointer-events-auto border-b ${
+        isScrolled || pathname !== "/"
+          ? "bg-[#051408]/90 backdrop-blur-md shadow-lg border-brand-green/20"
+          : "bg-transparent border-transparent"
+      }`}>
+        {/* Desktop Layout: 3-column grid — links left | logo center | controls right */}
+        <div className="hidden md:grid grid-cols-3 items-center px-6 py-1.5" style={{ minHeight: '48px' }}>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-8">
+          {/* Left: Nav Links */}
+          <div className="flex items-center gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className={`group relative text-[12px] font-bold uppercase tracking-widest transition-colors ${
-                  pathname === link.href ? "text-brand-green" : "text-white/50 hover:text-white"
+                className={`group relative text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  pathname === link.href ? "text-brand-green opacity-100" : "text-[var(--foreground)] opacity-70 hover:opacity-100 hover:text-brand-green"
                 }`}
               >
                 {link.name}
@@ -72,24 +74,47 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* CTA */}
-          <div className="hidden md:block">
-            <Link href="/contact">
-              <button className="group flex items-center gap-2 px-6 py-2 rounded-full border border-brand-green/40 bg-brand-green text-brand-navy text-[12px] font-bold uppercase tracking-wider transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(125,193,67,0.3)]">
-                Get a Quote
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
+          {/* Center: Logo */}
+          <div className="flex justify-center">
+            <Link href="/" className="flex items-center group">
+              <img 
+                src="/logo-saimagsystems-nobg.png" 
+                alt="Saimag Systems" 
+                className="h-5 md:h-6 lg:h-7 w-auto object-contain transition-transform group-hover:scale-105 duration-300 logo-img"
+              />
             </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden text-white p-2"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X /> : <Menu />}
-          </button>
-        </motion.div>
+          {/* Right: CTA */}
+          <div className="flex items-center justify-end gap-4">
+            <Link href="/contact">
+              <button className="group flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-brand-green/40 bg-brand-green text-[#051408] text-[10px] font-bold uppercase tracking-wider transition-all hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(125,193,67,0.3)] cursor-pointer">
+                Get a Quote
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Mobile Layout */}
+        <div className="flex md:hidden items-center justify-between px-4 py-1.5">
+          <Link href="/" className="flex items-center">
+            <img 
+              src="/logo-saimagsystems-nobg.png" 
+              alt="Saimag Systems" 
+              className="h-5.5 sm:h-6 w-auto object-contain logo-img"
+            />
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <button
+              className="text-[var(--foreground)] p-1 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
       </nav>
 
       {/* Mobile Drawer */}
@@ -100,16 +125,16 @@ const Navbar = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-[99] bg-brand-navy flex flex-col p-10 pt-32"
+            className="fixed inset-0 z-[99] bg-[var(--brand-navy)] flex flex-col p-8 pt-24 pb-28 justify-between"
           >
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-6">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`text-3xl font-display font-bold transition-colors ${
-                    pathname === link.href ? "text-brand-green" : "text-white hover:text-brand-green"
+                  className={`text-2xl font-display font-bold transition-colors ${
+                    pathname === link.href ? "text-brand-green" : "text-[var(--foreground)] hover:text-brand-green opacity-80"
                   }`}
                 >
                   {link.name}
@@ -118,7 +143,7 @@ const Navbar = () => {
             </div>
             <div className="mt-auto">
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
-                <button className="w-full flex items-center justify-center gap-2 py-5 rounded-2xl bg-brand-green text-brand-navy font-bold text-lg">
+                <button className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-brand-green text-[#051408] font-bold text-base cursor-pointer">
                   Get a Quote
                   <ArrowRight className="w-5 h-5" />
                 </button>

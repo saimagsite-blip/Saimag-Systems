@@ -1,14 +1,23 @@
-"use client";
-
-import React from "react";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
-import CustomCursor from "@/components/CustomCursor";
-import LiquidBackground from "@/components/LiquidBackground";
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
+import ClientShell from "@/components/ClientShell";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import WhatsAppButton from "@/components/WhatsAppButton";
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
+
+export const metadata: Metadata = {
+  title: "Saimag Systems - Enterprise IT Rental Solutions",
+  description: "Reliable IT rental solutions for businesses of all sizes. Delivered overnight. Supported on site.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
+};
 
 export default function RootLayout({
   children,
@@ -16,30 +25,33 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans text-white antialiased min-h-screen relative overflow-x-hidden`}>
-        {/* Layer 1: Base Navy (set in globals.css) */}
-        
-        {/* Layer 2: Liquid Motion Blobs (Z-40) */}
-        <LiquidBackground />
-
-        {/* Layer 3: Noise Texture Overlay (Z-30) */}
-        <div 
-          className="fixed inset-0 -z-30 pointer-events-none opacity-[0.10]"
-          style={{ 
-            backgroundImage: "url('/bg-green.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundAttachment: "fixed",
-            mixBlendMode: "overlay"
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Google tag (gtag.js) */}
+        <Script
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=AW-634329442"
+        />
+        <Script
+          id="google-tag-aw-634329442"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'AW-634329442');
+            `,
           }}
         />
-
-        {/* Layer 4: Dark Vignette / Smoke Overlay (Z-20) */}
-        <div className="fixed inset-0 -z-20 pointer-events-none bg-gradient-to-b from-black/60 via-transparent to-black/60" />
-
-        <CustomCursor />
-        {children}
+      </head>
+      <body suppressHydrationWarning className={`${jetbrainsMono.variable} font-sans text-[var(--foreground)] antialiased min-h-screen bg-[var(--brand-navy)] transition-colors duration-700`}>
+        <ThemeProvider>
+          <ClientShell>
+            {children}
+            <WhatsAppButton />
+          </ClientShell>
+        </ThemeProvider>
       </body>
     </html>
   );
