@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { trackWhatsAppClick } from "@/lib/tracking";
 
 export default function WhatsAppButton() {
   return (
@@ -9,6 +10,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contact on WhatsApp"
+      onClick={() => trackWhatsAppClick("Floating WhatsApp Button")}
       className="fixed bottom-20 left-4 sm:bottom-24 sm:left-6 md:bottom-8 md:left-8 z-[9999] w-12 h-12 md:w-14 md:h-14 rounded-full bg-brand-green shadow-[0_0_20px_rgba(125,193,67,0.4)] flex items-center justify-center text-[#051408] hover:scale-110 active:scale-95 transition-all cursor-pointer"
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 md:w-8 md:h-8">

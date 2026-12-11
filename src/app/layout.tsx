@@ -52,6 +52,10 @@ export default function RootLayout({
             <WhatsAppButton />
           </ClientShell>
         </ThemeProvider>
+        <Script
+          src="https://crm.zoho.in/crm/javascript/zcga.js"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

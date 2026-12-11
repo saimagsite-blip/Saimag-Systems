@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import Footer from "@/components/Footer";
+import { persistAdParamsFromUrl } from "@/lib/tracking";
 
 function getIsMobile(): boolean {
   if (typeof window === "undefined") return false;
@@ -27,15 +28,45 @@ export default function ClientShell({ children }: { children: React.ReactNode })
     setIsMobile(getIsMobile());
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const { gclid, utmSource, utmMedium, utmCampaign, utmTerm } = persistAdParamsFromUrl();
+
+      if (gclid || utmSource?.toLowerCase().includes("google") || utmMedium?.toLowerCase() === "cpc") {
+        const dedupKey = `saimag_click_logged_${gclid || utmCampaign || utmSource || "ad"}`;
+        if (!sessionStorage.getItem(dedupKey)) {
+          sessionStorage.setItem(dedupKey, "1");
+          fetch("/api/ad-click", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({
+              gclid,
+              utmSource,
+              utmMedium,
+              utmCampaign,
+              utmTerm,
+              landingUrl: window.location.href,
+              referrer: document.referrer || "",
+            }),
+          }).catch(() => { });
+        }
+      }
+    } catch {
+      // Ignore storage/cookie errors in restricted browsers
+    }
+  }, [pathname]);
+
   return (
     <>
       {/* Home Page Desktop Layers */}
       {mounted && !isMobile && isHomePage && (
         <>
           {/* Layer 3: Noise Texture Overlay (Z-30) */}
-          <div 
+          <div
             className="fixed inset-0 -z-30 pointer-events-none opacity-[0.05]"
-            style={{ 
+            style={{
               backgroundImage: "url('/bg-green.png')",
               backgroundSize: "cover",
               backgroundPosition: "center",
@@ -50,9 +81,9 @@ export default function ClientShell({ children }: { children: React.ReactNode })
       {/* Inner Pages GPU-Accelerated Lightweight Ambient Background */}
       {mounted && !isHomePage && (
         <div className="fixed inset-0 -z-40 pointer-events-none bg-gradient-to-b from-[#051408] via-[#092211] to-[#051408]">
-          <div 
+          <div
             className="absolute inset-0 opacity-[0.08] pointer-events-none"
-            style={{ 
+            style={{
               backgroundImage: "url('/bg-green.png')",
               backgroundSize: "cover",
               backgroundPosition: "center",
@@ -67,9 +98,9 @@ export default function ClientShell({ children }: { children: React.ReactNode })
       {mounted && isMobile && isHomePage && (
         <>
           {/* Layer 3: Noise Texture Overlay (Z-30) */}
-          <div 
+          <div
             className="fixed inset-0 -z-30 pointer-events-none opacity-[0.20]"
-            style={{ 
+            style={{
               backgroundImage: "url('/bg-green.png')",
               backgroundSize: "cover",
               backgroundPosition: "center",
