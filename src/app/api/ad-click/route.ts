@@ -27,6 +27,7 @@ export async function POST(request: Request) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         eventType: "ad_click",
+        eventId: crypto.randomUUID(),
         sheetName: "ad_clicks",
         timestamp: new Date().toISOString(),
         gclid: gclid || "",

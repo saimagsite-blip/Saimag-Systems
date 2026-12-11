@@ -6,6 +6,7 @@ export async function POST(request: Request) {
     const { name, email, phone, message, zc_gad, productTitle } = body;
 
     const submissionTime = new Date().toISOString();
+    const submissionId = crypto.randomUUID();
 
     // 1. Submit to Google Sheets ("conversions") if webhook is configured
     const googleSheetWebhook = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            eventType: "lead_submission",
+            eventId: submissionId,
+            submissionId,
             timestamp: submissionTime,
             name: name || "",
             email: email || "",

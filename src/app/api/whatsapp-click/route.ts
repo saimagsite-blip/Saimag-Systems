@@ -23,6 +23,7 @@ export async function POST(request: Request) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         eventType: "whatsapp_click",
+        eventId: crypto.randomUUID(),
         sheetName: "whatsapp_clicks",
         timestamp: new Date().toISOString(),
         source: source || "WhatsApp Button",
