@@ -50,10 +50,7 @@ export async function POST(request: Request) {
 
     if (zohoXnQsjsdp && zohoXmIwtLD) {
       try {
-        const origin = request.headers.get("origin") || "";
-        const referer = request.headers.get("referer") || origin || "https://saimagsystems.com/";
-        const userAgent = request.headers.get("user-agent") || "";
-        const returnURL = process.env.ZOHO_CRM_RETURN_URL || origin || "https://saimagsystems.com";
+        const returnURL = process.env.ZOHO_CRM_RETURN_URL || "https://saimagsystems.com";
 
         const formData = new URLSearchParams();
         formData.append("xnQsjsdp", zohoXnQsjsdp);
@@ -73,21 +70,16 @@ export async function POST(request: Request) {
           formData.append("Lead Source", process.env.ZOHO_CRM_LEAD_SOURCE);
         }
 
-        // Zoho Google Ads Tracking GCLID
+        // Zoho Google Ads Tracking GCLID (optional - only sent when visitor came from an ad)
         if (zc_gad) {
           formData.append("zc_gad", zc_gad);
         }
 
-        const zohoHeaders: Record<string, string> = {
-          "Content-Type": "application/x-www-form-urlencoded",
-          Referer: referer,
-        };
-        if (origin) zohoHeaders.Origin = origin;
-        if (userAgent) zohoHeaders["User-Agent"] = userAgent;
-
         const zohoResponse = await fetch(zohoFormUrl, {
           method: "POST",
-          headers: zohoHeaders,
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
           body: formData.toString(),
           redirect: "manual",
         });
